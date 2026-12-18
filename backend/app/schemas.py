@@ -101,6 +101,9 @@ class HealthResponse(BaseModel):
     llm_provider: str
     llm_model: str
     ollama_reachable: bool
+    voice_framework: str = "pipecat"
+    stt_provider: str = "bilingual"
+    tts_provider: str = "piper"
     paid_services_enabled: bool
     auth_configured: bool
     timezone: str

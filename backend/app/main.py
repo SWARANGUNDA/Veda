@@ -1,17 +1,20 @@
 """FastAPI entrypoint for VEDA Phase 1 (health + authenticated bilingual chat)."""
 
 import asyncio
+import base64
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+import json
 import logging
 import secrets
 import uuid
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.websockets import WebSocketState
 
 from backend.app.adapters.llm import LLMProviderError
 from backend.app.agents.orchestrator import ChatOrchestrator
@@ -26,6 +29,7 @@ from backend.app.schemas import (
     ErrorResponse,
     HealthResponse,
 )
+from backend.app.voice.pipeline import VoiceRegistry, VoiceSessionController
 
 logger = logging.getLogger("veda.api")
 
@@ -72,10 +76,12 @@ async def _run_with_disconnect_cancellation(request: Request, coro):
 def create_app(
     settings: Settings | None = None,
     orchestrator: ChatOrchestrator | None = None,
+    voice_registry: VoiceRegistry | None = None,
 ) -> FastAPI:
     """Create and configure the FastAPI application instance."""
     cfg = settings or get_settings()
     orch = orchestrator or ChatOrchestrator(cfg)
+    vreg = voice_registry or VoiceRegistry.from_settings(cfg)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -84,12 +90,13 @@ def create_app(
 
     app = FastAPI(
         title="VEDA API",
-        version="0.1.0",
-        description="Voice Enabled Digital Assistant — Phase 1 Local Text Slice",
+        version="0.2.0",
+        description="Voice Enabled Digital Assistant — Phase 2 Bilingual Voice & Text",
         lifespan=lifespan,
     )
     app.state.settings = cfg
     app.state.orchestrator = orch
+    app.state.voice_registry = vreg
 
     app.add_middleware(
         CORSMiddleware,
@@ -176,6 +183,9 @@ def create_app(
             llm_provider=cfg.llm_provider,
             llm_model=cfg.llm_model,
             ollama_reachable=ollama_ok,
+            voice_framework="pipecat",
+            stt_provider=cfg.stt_provider,
+            tts_provider=cfg.tts_provider,
             paid_services_enabled=cfg.allow_paid_services,
             auth_configured=bool(cfg.veda_auth_token.strip()),
             timezone=cfg.timezone,
@@ -222,6 +232,96 @@ def create_app(
     async def delete_chat_session(session_id: str) -> dict[str, object]:
         deleted = orch.clear_session(session_id)
         return {"session_id": session_id, "deleted": deleted}
+
+    def _is_valid_token(candidate: str | None) -> bool:
+        expected = cfg.veda_auth_token.strip()
+        if not expected or not candidate:
+            return False
+        return secrets.compare_digest(candidate.strip(), expected)
+
+    @app.websocket("/ws/voice")
+    async def voice_ws(websocket: WebSocket) -> None:
+        auth_header = websocket.headers.get("authorization")
+        header_token: str | None = None
+        if auth_header and auth_header.startswith("Bearer "):
+            header_token = auth_header[len("Bearer ") :]
+
+        if auth_header is not None and not _is_valid_token(header_token):
+            await websocket.close(code=4401)
+            return
+
+        await websocket.accept()
+        send_lock = asyncio.Lock()
+
+        async def emit(payload: dict[str, object]) -> None:
+            async with send_lock:
+                if websocket.client_state == WebSocketState.CONNECTED:
+                    await websocket.send_json(payload)
+
+        authenticated = _is_valid_token(header_token)
+        controller: VoiceSessionController | None = None
+
+        try:
+            if not authenticated:
+                raw_auth = await asyncio.wait_for(websocket.receive_text(), timeout=10.0)
+                auth_msg = json.loads(raw_auth)
+                if auth_msg.get("type") != "auth" or not _is_valid_token(auth_msg.get("token")):
+                    await emit(
+                        {
+                            "type": "error",
+                            "code": "unauthorized",
+                            "message": "Invalid or missing VEDA_AUTH_TOKEN.",
+                        }
+                    )
+                    await websocket.close(code=4401)
+                    return
+
+            controller = VoiceSessionController(
+                settings=cfg,
+                orchestrator=orch,
+                voice_registry=vreg,
+                emit=emit,
+            )
+            await emit({"type": "auth_ok", "session_id": controller.session_id})
+            await emit({"type": "state", "state": "idle", "turn_id": controller.active_turn_id})
+
+            while True:
+                message = await websocket.receive()
+                if message.get("type") == "websocket.disconnect":
+                    break
+                if message.get("bytes") is not None:
+                    await controller.push_audio(message["bytes"])
+                    continue
+                text_data = message.get("text")
+                if not text_data:
+                    continue
+                data = json.loads(text_data)
+                msg_type = data.get("type")
+                if msg_type == "config":
+                    await controller.configure(data)
+                elif msg_type == "start_listening":
+                    await controller.start_listening(sample_rate=data.get("sample_rate"))
+                elif msg_type == "audio":
+                    b64 = data.get("pcm16_b64", "")
+                    sr = data.get("sample_rate")
+                    await controller.push_audio(base64.b64decode(b64), sample_rate=sr)
+                elif msg_type == "stop_listening":
+                    await controller.stop_listening()
+                elif msg_type == "cancel":
+                    await controller.cancel(reason="client_cancel")
+                elif msg_type == "ping":
+                    await emit({"type": "pong"})
+        except WebSocketDisconnect:
+            pass
+        except (asyncio.TimeoutError, json.JSONDecodeError):
+            await emit({"type": "error", "code": "invalid_ws_frame", "message": "Invalid or timed-out frame."})
+            await websocket.close(code=4400)
+        except PolicyViolationError as exc:
+            await emit({"type": "error", "code": exc.code, "message": exc.message})
+            await websocket.close(code=4403)
+        finally:
+            if controller is not None:
+                await controller.close()
 
     return app
 

@@ -22,6 +22,18 @@ class Settings(BaseSettings):
     ollama_url: str = "http://127.0.0.1:11434"
     llm_model: str = "gemma3:4b"
     llm_timeout_seconds: float = Field(default=60.0, ge=1.0, le=300.0)
+
+    stt_provider: Literal["bilingual", "whisper", "indic", "mock"] = "bilingual"
+    whisper_model: str = "tiny"
+    indic_stt_repo: str = "parismitaglobalsolutions/indicconformer-sherpa-onnx"
+
+    tts_provider: Literal["piper", "piper_http", "mock"] = "piper"
+    tts_en_voice: str = "en_US-kristin-medium"
+    tts_te_voice: str = "te_IN-padmavathi-medium"
+    piper_models_dir: str = "./data/models/piper"
+    piper_http_url: str = ""
+    wake_word_enabled: bool = False
+
     database_url: str = "sqlite:///./data/veda.db"
     timezone: str = "Asia/Kolkata"
     telephony_provider: str = "mock"
@@ -36,7 +48,7 @@ class Settings(BaseSettings):
         ZoneInfo(value)
         return value
 
-    @field_validator("ollama_url")
+    @field_validator("ollama_url", "piper_http_url")
     @classmethod
     def _strip_trailing_slash(cls, value: str) -> str:
         return value.rstrip("/")

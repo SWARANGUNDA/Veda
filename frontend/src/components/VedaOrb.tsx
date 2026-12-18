@@ -7,8 +7,9 @@ interface VedaOrbProps {
 
 const STATE_LABELS: Record<OrbState, string> = {
   idle: "Idle • Ready",
-  thinking: "Thinking • Generating reply",
-  speaking: "Ready • Response delivered",
+  listening: "Listening • Mic active",
+  thinking: "Thinking • Processing turn",
+  speaking: "Speaking • Audio output",
   offline: "Offline • Backend unreachable",
   error: "Error • Check status",
 };

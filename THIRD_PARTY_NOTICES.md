@@ -1,8 +1,8 @@
 # Third-Party Notices
 
-This project integrates or references open-source components audited in Phase 0 ([docs/audit/report.md](docs/audit/report.md)).
+This project integrates or references open-source components audited in Phase 0 ([docs/audit/report.md](docs/audit/report.md)) and Phase 2.
 
-## Phase 1 Runtime Dependencies
+## Runtime Dependencies
 
 | Component | License | Notes |
 |---|---|---|
@@ -14,12 +14,10 @@ This project integrates or references open-source components audited in Phase 0 
 | Python-dotenv | BSD-3-Clause | Local `.env` loading |
 | React / TypeScript / Vite | MIT / Apache-2.0 | Frontend PWA client |
 | Ollama (external local daemon) | MIT | Local LLM inference (`gemma3:4b` subject to Gemma Terms of Use) |
-
-## Planned Phase 2+ Dependencies (Audited in Phase 0)
-
-| Component | License | Obligations / Notes |
-|---|---|---|
-| Pipecat (`pipecat-ai`) | BSD-2-Clause | Voice pipeline orchestration, Silero VAD & Smart Turn v3 ONNX |
-| Faster Whisper (`faster-whisper`) | MIT | Speech recognition (Whisper weights MIT) |
-| Piper TTS (`piper-tts`) | GPL-3.0 (package) | Isolate via `PiperHttpTTSService` if distributing |
-| `te_IN-padmavathi-medium` voice | CC-BY-4.0 | Attribution required (`ai4bharat/indicvoices_r`, PravalX) |
+| Pipecat (`pipecat-ai==1.18.0`) | BSD-2-Clause | Voice pipeline orchestration, Silero VAD & Smart Turn v3 ONNX |
+| Faster Whisper (`faster-whisper==1.2.1`) | MIT | Speech recognition (`av` pinned `<17` for `decode_audio` compatibility) |
+| Sherpa-ONNX (`sherpa-onnx==2.0.4`) | Apache-2.0 | Local CPU ONNX ASR runtime |
+| IndicConformer Telugu (`te/model.int8.onnx`) | MIT | AI4Bharat IndicConformer exported via `parismitaglobalsolutions/indicconformer-sherpa-onnx` |
+| Piper TTS (`piper-tts==1.9.2`) | GPL-3.0 (package) | In-process by default for local dev; `PiperHttpTTSAdapter` isolates GPL via HTTP if distributing |
+| `te_IN-padmavathi-medium` voice | CC-BY-4.0 | Attribution: `ai4bharat/indicvoices_r`, PravalX |
+| `en_US-kristin-medium` voice | Public Domain | LibriVox public domain dataset (Bryce Beattie) |

@@ -4,7 +4,19 @@ from typing import Any
 
 from backend.app.config import Settings
 
-LOCAL_ONLY_PROVIDERS = frozenset({"mock", "ollama"})
+LOCAL_ONLY_PROVIDERS = frozenset(
+    {
+        "mock",
+        "ollama",
+        "bilingual",
+        "whisper",
+        "faster_whisper",
+        "indic",
+        "indic_conformer",
+        "piper",
+        "piper_http",
+    }
+)
 SENSITIVE_KEYS = frozenset({"authorization", "token", "api_key", "apikey", "password", "secret"})
 
 

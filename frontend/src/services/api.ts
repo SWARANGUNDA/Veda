@@ -1,6 +1,6 @@
 export type LanguageCode = "auto" | "en" | "te" | "mixed";
 export type ProviderChoice = "default" | "mock" | "ollama";
-export type OrbState = "idle" | "thinking" | "speaking" | "offline" | "error";
+export type OrbState = "idle" | "listening" | "thinking" | "speaking" | "offline" | "error";
 
 export interface HealthResponse {
   status: "ok" | "degraded";
@@ -8,6 +8,9 @@ export interface HealthResponse {
   llm_provider: string;
   llm_model: string;
   ollama_reachable: boolean;
+  voice_framework?: string;
+  stt_provider?: string;
+  tts_provider?: string;
   paid_services_enabled: boolean;
   auth_configured: boolean;
   timezone: string;

@@ -244,6 +244,45 @@ code {
   background: radial-gradient(circle at 30% 30%, #5eead4, #14b8a6 70%, #0f172a);
 }
 
+.veda-orb--listening .veda-orb__ring {
+  border-color: var(--accent-teal);
+  animation: orb-pulse 0.75s ease-in-out infinite;
+}
+
+.veda-orb--listening .veda-orb__core {
+  background: radial-gradient(circle at 30% 30%, #99f6e4, #0d9488 70%, #0f172a);
+  box-shadow: 0 0 34px rgba(20, 184, 166, 0.75);
+}
+
+.nav-tabs {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.tab-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+  padding: 0.3rem 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-btn--active {
+  background: rgba(34, 211, 238, 0.16);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
 .veda-orb--offline .veda-orb__core {
   background: radial-gradient(circle at 30% 30%, #94a3b8, #475569 70%, #0f172a);
   box-shadow: none;
