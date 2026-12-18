@@ -1,0 +1,1 @@
+"""VEDA FastAPI application package."""

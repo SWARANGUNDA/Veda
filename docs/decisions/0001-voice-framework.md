@@ -1,6 +1,6 @@
 # ADR 0001: Voice Pipeline Framework Selection
 
-**Status:** Proposed (Awaiting Owner Approval)  
+**Status:** Accepted (Owner Approved on 2026-12-18)  
 **Date:** 2026-12-17  
 **Phase:** Phase 0 — Architecture & Reuse Audit  
 
@@ -33,4 +33,4 @@ Per Section 4 and Section 12 of `VEDA-Blueprint.docx`, two candidate voice frame
 
 ## Approval Gate
 
-Waiting for owner confirmation to approve **Pipecat (`pipecat-ai==1.18.0`)** before starting **Phase 1 (Working Text Vertical Slice)**.
+Approved by owner on 2026-12-18 to use **Pipecat (`pipecat-ai==1.18.0`)** starting in Phase 2, following the Phase 1 text vertical slice.

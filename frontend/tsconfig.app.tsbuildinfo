@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/authgate.tsx","./src/components/vedaorb.tsx","./src/pages/chatpage.tsx","./src/services/api.ts","./src/state/usechatsession.ts"],"version":"5.8.3"}

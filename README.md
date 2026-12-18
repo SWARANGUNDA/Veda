@@ -2,13 +2,38 @@
 
 Windows-first, local-first, bilingual (English, Telugu, and mixed-language) personal AI assistant built according to [VEDA-Blueprint.docx](VEDA-Blueprint.docx).
 
-## Current Status
+## Project Status
 
-* **Phase 0 (Audit & Framework Decision):** Complete — awaiting owner approval of [ADR 0001 (Pipecat)](docs/decisions/0001-voice-framework.md).
-* **Audit Report:** [docs/audit/report.md](docs/audit/report.md)
-* **Phase 0 Benchmark Evidence:** [docs/test-results/phase-0.md](docs/test-results/phase-0.md)
+* **Phase 0 (Audit & Framework Decision):** Complete — [docs/audit/report.md](docs/audit/report.md), [ADR 0001 (Pipecat accepted)](docs/decisions/0001-voice-framework.md), [Phase 0 results](docs/test-results/phase-0.md).
+* **Phase 1 (Working Text Vertical Slice):** Complete — [Phase 1 architecture](docs/architecture/phase-1.md), [Phase 1 results](docs/test-results/phase-1.md).
+* **Phase 2+ (Voice Pipeline, Memory/Tools, Comms, Desktop):** Not yet built.
 
-## Verified Environment
+## Prerequisites & Local Setup (Windows 11)
 
-* Windows 11 (64-bit), Intel Core i7-1355U (CPU-only), 16 GB RAM
-* Python `3.12.10` (`py -3.12`), Node `v22.18.0`, npm `10.9.3`, Git `2.52.0`, Ollama `0.19.0`
+* **Python `3.12`** (`py -3.12`), **Node.js `22+`**, **Ollama** (with `gemma3:4b` pulled, or `LLM_PROVIDER=mock` for offline echo testing).
+* Copy `.env.example` to `.env` (already generated locally with a random `VEDA_AUTH_TOKEN`; never commit `.env`).
+
+### Run Locally (Separate Terminals)
+
+1. **Start Ollama** (if using `LLM_PROVIDER=ollama`):
+   ```powershell
+   ollama serve
+   ```
+2. **Start FastAPI Backend** (`http://127.0.0.1:8000`):
+   ```powershell
+   .\scripts\run_backend.ps1
+   # or: .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+   ```
+3. **Start React + TypeScript Frontend** (`http://127.0.0.1:5173`):
+   ```powershell
+   .\scripts\run_frontend.ps1
+   # or: cd frontend; npm run dev
+   ```
+4. Open `http://127.0.0.1:5173`, paste your `VEDA_AUTH_TOKEN` from `.env` into the Unlock bar (`sessionStorage`), and start chatting in English, Telugu, or Tenglish.
+
+## Running Tests & Builds
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest backend/tests -v
+cd frontend; npm run build
+```
